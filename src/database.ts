@@ -1,0 +1,1 @@
+export {getFirestore, onSnapshot, arrayUnion, doc, setDoc, deleteDoc} from "firebase/firestore";
