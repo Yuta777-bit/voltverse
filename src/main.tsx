@@ -1,3 +1,4 @@
+import { badges, studentLevel } from "./progress";
 import { Account } from "./Account";
 import { session, initialize } from "./session";
 import { Install } from "./Install";
@@ -71,17 +72,35 @@ function App() {
   const path = location.pathname.replace(/\/$/, "");
   const policy = Object.hasOwn(pages, path);
   const identity = session((s) => s.name);
-  const [page, set] = useState(path === "/about" ? 10 : policy ? 12 : 0),
+  const [page, set] = useState(
+      path === "/about"
+        ? 10
+        : policy
+          ? 12
+          : session.getState().message && !identity
+            ? 9
+            : 0,
+    ),
     [id, choose] = useState(0),
     [saved, open] = useState<Saved>(),
     [side, drawer] = useState(false),
     [query, search] = useState(""),
     [tab, filter] = useState(0);
-  const [splash, show] = useState(!sessionStorage.volt);
+  const [splash, show] = useState(() => {
+    try {
+      return !sessionStorage.volt;
+    } catch {
+      return false;
+    }
+  });
   const state = useLab(),
     { patch, done, light, quiet } = state;
   useEffect(() => {
-    sessionStorage.volt = 1;
+    try {
+      sessionStorage.volt = 1;
+    } catch {
+      show(false);
+    }
     const t = setTimeout(() => show(false), quiet ? 100 : 1250);
     return () => clearTimeout(t);
   }, [quiet]);
@@ -100,19 +119,10 @@ function App() {
   }
   const count = done.length,
     next = lessons.findIndex((_, i) => !done.includes(i + 1)) + 1 || 1;
-  const badges = [
-    ["Ohm Master", [1]],
-    ["Kirchhoff Champion", [2, 3]],
-    ["Circuit Architect", [4, 7, 8, 9]],
-    ["Voltage Explorer", [5, 6]],
-    ["Transformer Specialist", [16, 17, 18]],
-    ["Electrical Engineer", lessons.map((_, i) => i + 1)],
-  ] as const;
   const earned = badges.filter(([, ids]) =>
     ids.every((n) => done.includes(n)),
   ).length;
-  const level =
-    count < 5 ? "Beginner" : count < 15 ? "Intermediate" : "Advanced";
+  const level = studentLevel(count);
   const progress = (
     <section className="panel progress">
       <div className="row between">

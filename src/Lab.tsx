@@ -148,7 +148,12 @@ export function Lab({ id, initial }: { id: number; initial?: Saved }) {
       initial?.name ?? (id ? lessons[id - 1][0] : "My circuit"),
     );
     if (name?.trim()) {
-      patch({ saved: [{ name, id, board, challenge, records }, ...saved] });
+      patch({
+        saved: [
+          { saveId: crypto.randomUUID(), name, id, board, challenge, records },
+          ...saved,
+        ],
+      });
       say("Saved to this device.");
     }
   }

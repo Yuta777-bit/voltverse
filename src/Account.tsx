@@ -1,39 +1,47 @@
 import { del } from "idb-keyval";
 import { useState } from "react";
-import { session } from "./session";
+import { sameOriginAuth } from "./firebase";
+import { session, cloud, authMessage } from "./session";
 
 export function Account({ deletion = false }: { deletion?: boolean }) {
   const { name, message, available } = session();
   const [busy, set] = useState(false);
-  async function act(action: "login" | "logout" | "remove") {
+  async function act(action: "login" | "redirect" | "logout" | "remove") {
     if (
       action === "remove" &&
       !confirm(
-        "Permanently delete your VoltVerse account, synced progress and this profile’s local circuits?",
+        "Permanently delete your VoltVerse account, synced progress, saved experiments and this profile’s local circuits?",
       )
     )
       return;
     set(true);
+    session.setState({
+      message:
+        action === "logout"
+          ? "Signing out..."
+          : action === "remove"
+            ? "Verifying your account..."
+            : "Opening Google...",
+    });
     try {
-      await (await import("./cloud"))[action]();
+      await cloud[action]();
     } catch (e) {
       session.setState({
         message:
           action === "remove"
             ? "Deletion cancelled or incomplete. Reload and retry online with the same account."
-            : "Account action failed. Allow pop-ups and check your connection. " +
-              (e as { code?: string }).code,
+            : authMessage(e),
       });
     } finally {
       set(false);
     }
   }
   return (
-    <section className="panel account">
+    <section className="panel account" aria-busy={busy}>
       <h3>{name || "Guest profile"}</h3>
       <p>
         {name
-          ? "Only mission completions sync. Circuits stay on this device."
+          ? "Missions, XP, badges and saved experiments sync to your Google profile."
           : "Guest mode saves progress on this device. Signing in opens a separate profile."}
       </p>
       <div className="row wrap">
@@ -42,12 +50,17 @@ export function Account({ deletion = false }: { deletion?: boolean }) {
             Sign in with Google
           </button>
         )}
+        {available && !name && sameOriginAuth && (
+          <button disabled={busy} onClick={() => act("redirect")}>
+            Sign in without a pop-up
+          </button>
+        )}
         {name ? (
           <button disabled={busy} onClick={() => act("logout")}>
             Sign out to guest
           </button>
         ) : (
-          <button onClick={() => location.assign("/")}>
+          <button disabled={busy} onClick={() => location.assign("/")}>
             Continue as guest
           </button>
         )}

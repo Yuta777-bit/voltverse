@@ -4,7 +4,7 @@ export const pages: Record<string, [string, string[]]> = {
     "Privacy Policy",
     [
       "Guest progress, preferences, saved circuits and notebook observations stay in this browser’s IndexedDB. A service worker caches the public application for offline use.",
-      "Optional Google sign-in uses Firebase Authentication. Google and Firebase process your account identity, including your email and profile, and maintain a session on this device. VoltVerse saves completed mission numbers under your Firebase user ID in Cloud Firestore. Circuits and notebook data are not uploaded.",
+      "Optional Google sign-in uses Firebase Authentication. Google and Firebase process your account identity, including your email and profile, and maintain a session on this device. VoltVerse saves completed missions, XP, achievements and saved experiments (including names, circuits and notebook observations) under your Firebase user ID in Cloud Firestore.",
       "Vercel hosts this site and may process IP addresses and request logs. VoltVerse does not add advertising or analytics trackers. Google and Vercel manage their own service and security logs.",
       "Account progress remains until deletion. Signing out keeps a separate local profile for later use. Clear site data to remove all local profiles and cached files. For cloud deletion use Account deletion below.",
     ],

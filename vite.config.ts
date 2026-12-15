@@ -14,6 +14,11 @@ export default defineConfig(({ mode }) => {
     throw Error("Set an HTTPS SITE_URL for production.");
   const paths = ["", "privacy", "terms", "account-deletion", "about"];
   return {
+    define: {
+      "import.meta.env.VERCEL_HOSTED": JSON.stringify(
+        process.env.VERCEL === "1",
+      ),
+    },
     plugins: [
       react(),
       tailwind(),

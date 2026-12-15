@@ -5,6 +5,9 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
 
+  "rewrites": [
+    { "source": "/__/auth/:path*", "destination": "https://voltverse-38e99.firebaseapp.com/__/auth/:path*" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -23,7 +26,7 @@
         },
         {
           "key": "X-Frame-Options",
-          "value": "DENY"
+          "value": "SAMEORIGIN"
         }
       ]
     },

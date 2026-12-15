@@ -4,6 +4,7 @@ import { get, set, del } from "idb-keyval";
 import type { Board } from "./solver";
 export const credit = "CREATED BY ANUJ KUMAR SHARMA";
 export type Saved = {
+  saveId?: string;
   board: Board;
   id: number;
   name: string;
@@ -13,6 +14,7 @@ export type Saved = {
 type State = {
   done: number[];
   saved: Saved[];
+  syncedIds: string[];
   light: boolean;
   quiet: boolean;
   sound: boolean;
@@ -23,13 +25,15 @@ export const useLab = create<State>()(
     (update) => ({
       done: [],
       saved: [],
+      syncedIds: [],
       light: false,
       quiet: matchMedia("(prefers-reduced-motion: reduce)").matches,
       sound: false,
       patch: (s) => update(s),
     }),
     {
-      name: "voltverse-v1",skipHydration:true,
+      name: "voltverse-v1",
+      skipHydration: true,
       storage: createJSONStorage(() => ({
         getItem: (k) => get(k).then((x) => x ?? null),
         setItem: (k, v) => set(k, v),

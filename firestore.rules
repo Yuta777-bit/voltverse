@@ -1,20 +1,36 @@
 rules_version = '2';
 service cloud.firestore {
- match /databases/{database}/documents {
-  match /progress/{uid} {
-   function owner() {
-    return request.auth != null && request.auth.uid == uid
-      && request.auth.token.firebase.sign_in_provider == 'google.com';
-   }
-   function valid() {
-    let data = request.resource.data;
-    return data.keys().hasOnly(['done']) && data.done is list
-      && data.done.size() <= 25 && data.done.toSet().size() == data.done.size()
-      && data.done.hasOnly([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]);
-   }
-   allow get, delete: if owner();
-   allow create: if owner() && valid();
-   allow update: if owner() && valid() && request.resource.data.done.hasAll(resource.data.done);
+  match /databases/{database}/documents {
+    match /progress/{uid} {
+      function owner() {
+        return request.auth != null
+          && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+      }
+
+      function valid() {
+        let d = request.resource.data;
+        let ids = d.done;
+        let fields = ['done', 'xp', 'level', 'achievements', 'saved'];
+        return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+          && ids is list && ids.size() <= 25
+          && ids.toSet().size() == ids.size()
+          && ids.hasOnly([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25])
+          && d.xp is int && d.xp == ids.size() * 100
+          && d.level is string && d.level == (ids.size() < 5 ? 'Beginner'
+            : ids.size() < 15 ? 'Intermediate' : 'Advanced')
+          && d.achievements is list && d.achievements == [
+            ids.hasAll([1]), ids.hasAll([2,3]), ids.hasAll([4,7,8,9]),
+            ids.hasAll([5,6]), ids.hasAll([16,17,18]), ids.size() == 25
+          ]
+          && d.saved is string && d.saved.size() <= 900000
+          && d.saved.matches('\\[.*\\]');
+      }
+
+      allow get, delete: if owner();
+      allow create: if owner() && valid();
+      allow update: if owner() && valid()
+        && request.resource.data.done.hasAll(resource.data.done);
+    }
   }
- }
 }

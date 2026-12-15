@@ -4,7 +4,7 @@
 
 Learn. Connect. Experiment. Innovate.
 
-VoltVerse is a local-first React PWA for first-year BEE and EEE study. Guest labs need no account or API key. Optional Google login syncs mission completions using Firebase. See [LAUNCH.md](LAUNCH.md) for deployment and verification.
+VoltVerse is a local-first React PWA for first-year BEE and EEE study. Guest labs need no account or API key. Optional Google login syncs missions, XP, achievements and saved circuits with observations using Firebase. See [LAUNCH.md](LAUNCH.md) for deployment and verification.
 
 ## Run locally
 
